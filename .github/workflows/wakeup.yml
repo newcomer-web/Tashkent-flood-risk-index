@@ -1,0 +1,18 @@
+name: Wake Up Streamlit App
+
+on:
+  schedule:
+    # Har 5 soatda bir marta ishga tushadi (uyquga ketishiga yo'l qo'ymaydi)
+    - cron: '0 */5 * * *'
+  workflow_dispatch: # Qo'lda ishga tushirish imkoniyati
+
+jobs:
+  wakeup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Sahifani brauzer orqali ochish
+        uses: browser-actions/setup-chrome@latest
+      - name: Streamlit ilovasini yuklash
+        run: |
+          google-chrome --headless --no-sandbox --dump-dom https://tashkent-flood-risk-index.streamlit.app > /dev/null
+          sleep 15
