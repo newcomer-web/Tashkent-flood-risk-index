@@ -2,17 +2,29 @@ name: Wake Up Streamlit App
 
 on:
   schedule:
-    # Har 5 soatda bir marta ishga tushadi (uyquga ketishiga yo'l qo'ymaydi)
     - cron: '0 */5 * * *'
-  workflow_dispatch: # Qo'lda ishga tushirish imkoniyati
+  workflow_dispatch:
 
 jobs:
   wakeup:
     runs-on: ubuntu-latest
     steps:
-      - name: Sahifani brauzer orqali ochish
-        uses: browser-actions/setup-chrome@latest
-      - name: Streamlit ilovasini yuklash
+      - name: Python va Playwright o'rnatish
         run: |
-          google-chrome --headless --no-sandbox --dump-dom https://tashkent-flood-risk-index.streamlit.app > /dev/null
-          sleep 15
+          pip install playwright
+          playwright install chromium
+      - name: Streamlit ilovasini uyg'otish
+        run: |
+          python -c "
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as p:
+              browser = p.chromium.launch()
+              page = browser.new_page()
+              page.goto('https://tashkent-flood-risk-index.streamlit.app', timeout=60000)
+              page.wait_for_timeout(15000)
+              btn = page.get_by_role('button', name='Yes, get this app back up!')
+              if btn.is_visible():
+                  btn.click()
+                  page.wait_for_timeout(30000)
+              browser.close()
+          "
